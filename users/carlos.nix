@@ -20,6 +20,10 @@ in
   config = lib.mkIf config.users.carlos.enable {
     nix.settings.trusted-users = lib.mkIf config.users.carlos.trusted [ "carlos" ];
 
+    sops.secrets."users/carlos/initial_password_hash" = {
+      neededForUsers = true;
+    };
+
     users.users.carlos = {
       isNormalUser = true;
       extraGroups = [
@@ -42,7 +46,7 @@ in
             "kvm"
             "adbusers"
           ];
-      initialPassword = "pass@word1";
+      hashedPasswordFile = config.sops.secrets."users/carlos/initial_password_hash".path;
 
       openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuPS+6cOVy3XmxL/xmec0xSj1JKUmvFeT3OAb0XIH1c"

@@ -9,6 +9,7 @@
     ./laptop.nix
     ./remoting.nix
     ./retro-gaming.nix
+    ./secrets.nix
     ./sound.nix
     ./virtualization.nix
   ];

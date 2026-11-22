@@ -41,16 +41,46 @@ From `wpa_cli` do:
 
 Partition the disk and leave the Windows boot partition (`SYSTEM`) alone. A [partition script](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/oem-deployment-of-windows-desktop-editions-sample-scripts?view=windows-11&preserve-view=true#createpartitions-uefitxt) for Windows is available on Microsoft documentation.
 
-Mount partitions, then install with (replace `X13-NixOS` with `X299-NixOS` as appropriate):
-```bash
-$ nixos-install --flake .#X13-NixOS
-```
+Mount partitions, then choose one of the two `sops-nix` host-key flows:
 
-Set the password for user `carlos` with:
-```bash
-$ nixos-enter --root /mnt -c "passwd carlos"
-$ reboot now
-```
+#### Option A: Standard install / reinstall (new SSH host key + rekey)
+1. Install NixOS (replace `X13-NixOS` with `X299-NixOS` as appropriate):
+   ```bash
+   $ nixos-install --flake .#X13-NixOS
+   ```
+   *(During install, `sops-nix` will warn that it cannot decrypt `secrets/secrets.yaml` yet because `/etc/ssh/ssh_host_ed25519_key` is generated on first boot — that is expected.)*
+2. Set a login password for `carlos` before rebooting (SSH key login also works immediately):
+   ```bash
+   $ nixos-enter --root /mnt -c "passwd carlos"
+   $ reboot now
+   ```
+3. After first boot, convert the newly generated SSH host key to an `age` public key:
+   ```bash
+   $ nix run nixpkgs#ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
+   ```
+4. Restore your admin key from Proton Pass to `~/.config/sops/age/keys.txt` (`chmod 600`), or run step 5 from another machine that already has it.
+5. Replace (or add) the host's `&host_<name>` entry in [.sops.yaml](.sops.yaml), re-encrypt secrets, apply, and commit:
+   ```bash
+   $ sops updatekeys secrets/secrets.yaml
+   $ nh os switch .
+   ```
+
+#### Option B: Zero-rekey reinstall (restore backed-up SSH host key)
+If you backed up the host's `/etc/ssh/ssh_host_ed25519_key` (and `.pub`) in Proton Pass:
+1. Restore the key before running `nixos-install`:
+   ```bash
+   $ mkdir -p /mnt/etc/ssh
+   # copy ssh_host_ed25519_key and ssh_host_ed25519_key.pub into /mnt/etc/ssh/
+   $ chmod 600 /mnt/etc/ssh/ssh_host_ed25519_key
+   $ chmod 644 /mnt/etc/ssh/ssh_host_ed25519_key.pub
+   ```
+2. Install and reboot:
+   ```bash
+   $ nixos-install --flake .#X13-NixOS
+   $ reboot now
+   ```
+   `sops-nix` decrypts `secrets/secrets.yaml` automatically during install (setting `carlos`'s initial password without `passwd` or rekeying).
+3. After boot, restore `~/.config/sops/age/keys.txt` (`chmod 600`) from Proton Pass if you want to edit secrets or use Home Manager secrets on this host.
 
 ## Day-to-Day & Maintenance
 
@@ -83,16 +113,58 @@ Force rebuild for remaining generations (to clean up boot entries):
 $ sudo /run/current-system/bin/switch-to-configuration boot
 ```
 
+## Adding a New Host
+
+1. **Create the host directory** under `hosts/<hostname>/` (e.g. copy an existing host under `hosts/`):
+   * `default.nix` — flake-level host parameters (`system`, `module = ./configuration.nix`, `allowUnfree`).
+   * `configuration.nix` — hostname (`networking.hostName`), enabled `roles.*`, enabled `users.*`, and host-specific overrides.
+   * `hardware-configuration.nix` — generated via `nixos-generate-config` on the target machine, plus kernel, GPU/NVIDIA, and display settings.
+2. **Register the host in [flake.nix](flake.nix)** inside `nixosConfigurations`:
+   ```nix
+   <hostname> = mkHost ./hosts/<hostname>;
+   ```
+3. **Install NixOS** (see [Getting Started](#getting-started-bare-metal) above), then boot into the new host.
+   * On the very first boot before its host key is registered in `.sops.yaml`, `sops-nix` cannot decrypt secrets yet (you can set a temporary login password via `nixos-enter --root /mnt -c "passwd carlos"` during install).
+4. **Authorize the host for `sops-nix` secrets:**
+   * On the new host, convert its SSH host key to an `age` public key:
+     ```bash
+     nix run nixpkgs#ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
+     ```
+   * On a machine with your admin key (`~/.config/sops/age/keys.txt`), add the new `&host_<name>` key to [.sops.yaml](.sops.yaml) (under `keys` and any matching `creation_rules`), then re-encrypt secret files:
+     ```bash
+     sops updatekeys secrets/secrets.yaml
+     ```
+   * Commit, push, pull on the new host, and run `nh os switch .`.
+5. **(Optional) Restore your admin `age` key** from Proton Pass to `~/.config/sops/age/keys.txt` (`chmod 600`) if you want to edit secrets or use Home Manager secrets on this host.
+
+## Secrets (`sops-nix`)
+
+Secrets are encrypted in git under `secrets/` using [`sops-nix`](https://github.com/Mic92/sops-nix) and `age` keys defined in [.sops.yaml](.sops.yaml).
+
+* **Admin key:** `~/.config/sops/age/keys.txt` (keep a backup in Proton Pass and restore it on any machine where you edit secrets or use Home Manager secrets).
+* **Host decryption:** Each NixOS host automatically decrypts system secrets using its `/etc/ssh/ssh_host_ed25519_key`.
+* **Edit secrets** (inside `devenv shell`):
+  ```bash
+  sops secrets/secrets.yaml
+  ```
+* **Update `carlos` initial password hash:**
+  ```bash
+  nix run nixpkgs#mkpasswd -- -m yescrypt
+  ```
+  Paste the resulting hash into `users.carlos.initial_password_hash` via `sops secrets/secrets.yaml`. *(Because `users.mutableUsers` is `true` by default, this only applies when creating `carlos` on a fresh install and will not overwrite an existing password.)*
+* **Update GNOME Remote Login (RDP) credentials:**
+  Edit `remoting.rdp.username` and `remoting.rdp.password` via `sops secrets/secrets.yaml`, then run `nh os switch .`.
+
 ## TO-DOs
 
 * Expand to Darwin
-* Secrets
 * Disk encryption
 * Hibernation
 * Overlays, to modify packages if necessary
 * Terminal and vscode themes
 
 ### DONE
+* `sops-nix` secrets management
 * `nh` for rebuilds and periodic garbage collection
 * `statix`, `deadnix`, and `nixfmt` via `devenv` and `nix fmt`
 * Gnome keybindings for `show-screenshot-ui=['<Shift><Super>s']`, see https://discourse.nixos.org/t/nixos-options-to-configure-gnome-keyboard-shortcuts/7275

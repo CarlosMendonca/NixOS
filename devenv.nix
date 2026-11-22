@@ -3,10 +3,13 @@
 {
   # https://devenv.sh/packages/
   packages = [
+    pkgs.age
+    pkgs.deadnix
     pkgs.git
     pkgs.nixfmt
+    pkgs.sops
+    pkgs.ssh-to-age
     pkgs.statix
-    pkgs.deadnix
   ];
 
   # https://devenv.sh/languages/

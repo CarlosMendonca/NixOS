@@ -10,6 +10,11 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -18,6 +23,7 @@
       nixpkgs-unstable,
       home-manager,
       llm-agents,
+      sops-nix,
       ...
     }:
     let
@@ -44,11 +50,15 @@
                 extraSpecialArgs = {
                   inherit pkgs-unstable pkgs-llm-agents;
                 };
+                sharedModules = [
+                  sops-nix.homeManagerModules.sops
+                ];
                 useGlobalPkgs = true;
                 useUserPackages = true;
               };
             })
             home-manager.nixosModules.home-manager
+            sops-nix.nixosModules.sops
           ];
         };
     in
