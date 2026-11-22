@@ -1,69 +1,72 @@
-{ config, lib, pkgs, ... }:
+{ pkgs, ... }:
 let
-  nvidiaDriver590_44_01_kernel6_18 = import ../../modules/nvidia/590_44_01.nix pkgs.linuxPackages_6_18;
-  nvidiaDriver595_104_02_kernel7_2 = import ../../modules/nvidia/595_104_02.nix pkgs.linuxPackages_7_2;
+  nvidiaDriver620_73_04_kernel7_3 = import ../../modules/nvidia/620_73_04.nix pkgs.linuxPackages_7_3;
 in
 {
   imports = [
   ];
 
-  boot = lib.mkMerge [
-    {
-      blacklistedKernelModules = [ "nouveau" ];
+  boot = {
+    blacklistedKernelModules = [ "nouveau" ];
 
-      initrd = {
-        availableKernelModules = [
-          "xhci_pci"
-          "ahci"
-          "nvme"
-          "usbhid"
-          "usb_storage"
-          "sd_mod"
-        ];
-
-        kernelModules = [ ];
-      };
-
-      kernelModules = [
-        "kvm-intel"
+    initrd = {
+      availableKernelModules = [
+        "xhci_pci"
+        "ahci"
+        "nvme"
+        "usbhid"
+        "usb_storage"
+        "sd_mod"
       ];
 
-      kernelPackages = pkgs.linuxPackages_7_2;
+      kernelModules = [ ];
+    };
 
-      kernelParams = [ ];
+    kernelModules = [
+      "kvm-intel"
+    ];
 
-      loader = {
-        systemd-boot.enable          = true;
-        systemd-boot.configurationLimit = 5;
-        efi.canTouchEfiVariables     = true;
-      };
-    }
-  ];
+    kernelPackages = pkgs.linuxPackages_7_3;
+
+    kernelParams = [ ];
+
+    loader = {
+      systemd-boot.enable = true;
+      systemd-boot.configurationLimit = 5;
+      efi.canTouchEfiVariables = true;
+    };
+  };
 
   hardware = {
     primaryDisplay.verticalResolution = 2160;
 
     cpu.intel.updateMicrocode = true;
-    enableAllFirmware         = true;
+    enableAllFirmware = true;
 
     graphics = {
-      enable    = true;
+      enable = true;
       enable32Bit = true;
     };
   };
 
   roles.nvidia = {
-    enable  = true;
-    package = nvidiaDriver595_104_02_kernel7_2;
+    enable = true;
+    package = nvidiaDriver620_73_04_kernel7_3;
   };
 
   services = {
     fstrim.enable = true;
-    tlp.enable    = false;
+    tlp.enable = false;
   };
 
-  fileSystems."/"     = { device = "/dev/disk/by-label/nixos";  fsType = "ext4"; };
-  fileSystems."/boot" = { device = "/dev/disk/by-label/SYSTEM"; fsType = "vfat"; };
+  fileSystems."/" = {
+    device = "/dev/disk/by-label/nixos";
+    fsType = "ext4";
+  };
+  fileSystems."/boot" = {
+    device = "/dev/disk/by-label/SYSTEM";
+    fsType = "vfat";
+  };
 
   swapDevices = [ { device = "/dev/disk/by-label/swap"; } ];
 

@@ -6,59 +6,25 @@ My NixOS configuration repo. Important notes: I don't know what I'm doing, I'm l
 
 Repo is organized around the hosts that get configured:
 
-* HyperV-NixOS: Hyper-V-based VM
-* X299-NixOS: Intel desktop
-* X13-NixOS: AMD-based laptop
+* `X299-NixOS`: Intel desktop with NVIDIA GPU
+* `X13-NixOS`: AMD laptop with NVIDIA dGPU (and `no-dGPU` specialisation)
 
-## Usage (HyperV)
+## Flake Checks & Formatting
 
-Start by creating a new gen 2 VM with 4GB of RAM or more and make sure it's connected to the local network. Disable Secure Boot and configure the VM to boot from the virtual optical drive mounting the latest minimal ISO image that you can download from https://nixos.org/download.html.
+Check flake outputs or format Nix files:
 
-Upon boot, double check that network is working and elevate yourself:
-
-```
-$ sudo -i
-```
-
-Download this repo (or better yet, clone it and make your changes offline with your preferred IDE/code editor) and unzip it on your home directory:
-
-```
-$ curl -L https://github.com/CarlosMendonca/NixOS/archive/refs/heads/main.zip -O main.zip
-$ unzip main.zip
+```bash
+$ nix flake show
+$ nix flake check
+$ nix fmt
 ```
 
-Parition the disk however you want, but there are simple instructions on the [NixOS manual](https://nixos.org/manual/nixos/stable/index.html#sec-installation-partitioning). You can also just execute the following script to automate this:
-
-```
-$ cd ~/NixOS-main
-$ chmod +x scripts/setup-HyperV-NixOS.sh
-$ ./scripts/setup-HyperV-NixOS.sh
-```
-
-If you want to check that the flake is working, you can run the check command (the `--experimental-features` may not be required in the future):
-
-```
-$ nix flake check --experimental-features 'nix-command flakes'
-```
-
-The outptus available on this flake are the pre-configured machines references by their hostnames. To get a sense of the outputs available on this flake, run the show command:
-
-```
-$ nix flake show --experimental-features 'nix-command flakes'
-```
-
-To install this flake, simply run the nix-install command while specifying the path to the flake (current dir, in this case) and which specific output (the machine hostname, in this case):
-
-```
-$ nixos-install --flake .#HyperV-NixOS
-```
-
-If everything went well, you can `reboot now` to boot from the disk. Going forward, you should be able to remote login via ssh provided that you configured the public key on the `users/<username>.nix` file.
+With `devenv` (`devenv shell`), `statix`, `deadnix`, and `nixfmt` are available (plus `lint`, `fmt`, and `fmt-check` helper scripts and git hooks).
 
 ## Getting Started (bare metal)
 
-From the miminal ISO image, configure Wi-Fi:
-```
+From the minimal ISO image, configure Wi-Fi (if needed):
+```bash
 $ sudo -i
 $ systemctl start wpa_supplicant
 $ wpa_cli
@@ -75,60 +41,62 @@ From `wpa_cli` do:
 
 Partition the disk and leave the Windows boot partition (`SYSTEM`) alone. A [partition script](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/oem-deployment-of-windows-desktop-editions-sample-scripts?view=windows-11&preserve-view=true#createpartitions-uefitxt) for Windows is available on Microsoft documentation.
 
-Mount partitions.
-
-Install with:
-```
+Mount partitions, then install with (replace `X13-NixOS` with `X299-NixOS` as appropriate):
+```bash
 $ nixos-install --flake .#X13-NixOS
 ```
 
 Set the password for user `carlos` with:
-```
+```bash
 $ nixos-enter --root /mnt -c "passwd carlos"
 $ reboot now
 ```
 
-## Maintenance
-If the /boot partition becomes full, you may want to delete old generations. List generations with:
+## Day-to-Day & Maintenance
+
+Rebuild and switch using `nh` (enabled system-wide) or `nixos-rebuild`:
+```bash
+$ nh os switch .
 ```
-$ df
-$ ls /boot/EFI/nixos -lh
+
+If the `/boot` partition becomes full, you can inspect and clean old generations:
+```bash
+$ df -h /boot
+$ ls -lh /boot/EFI/nixos
 $ nixos-rebuild list-generations
 ```
 
-Collect some garbage with:
-```
-$ sudo nixos-collect-garbage --delete-older-than 15d
+Clean old generations and collect garbage (automatic weekly cleanup is enabled via `programs.nh.clean`):
+```bash
+$ nh clean all --keep-since 15d --keep 5
 ```
 
-Clean up old generations with:
-```
+Or with standard Nix commands:
+```bash
+$ sudo nix-collect-garbage --delete-older-than 15d
 $ sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations +5
-$ sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations 3 4 5
-$ sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations 30d
-
 $ sudo nix-collect-garbage -d
 ```
 
-Force rebuild for remaining generations with (i.e. clean up boot entries):
-```
+Force rebuild for remaining generations (to clean up boot entries):
+```bash
 $ sudo /run/current-system/bin/switch-to-configuration boot
 ```
 
 ## TO-DOs
 
 * Expand to Darwin
-* Implement statix
 * Secrets
 * Disk encryption
 * Hibernation
 * Overlays, to modify packages if necessary
 * Terminal and vscode themes
-* nixfmt
 
 ### DONE
+* `nh` for rebuilds and periodic garbage collection
+* `statix`, `deadnix`, and `nixfmt` via `devenv` and `nix fmt`
 * Gnome keybindings for `show-screenshot-ui=['<Shift><Super>s']`, see https://discourse.nixos.org/t/nixos-options-to-configure-gnome-keyboard-shortcuts/7275
 * Gnome fractional scaling, see https://discourse.nixos.org/t/how-to-set-fractional-scaling-via-nix-configuration-for-gnome-wayland/56774
-* GDM and Gnome wallpapers 
+* GDM and Gnome wallpapers
 * Flakes
 * home-manager

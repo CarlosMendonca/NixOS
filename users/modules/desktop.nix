@@ -1,5 +1,12 @@
-{ systemConfig, lib, pkgs, config, ... }: {
-  config = lib.mkIf systemConfig.roles.desktop.enable {
+{
+  osConfig,
+  lib,
+  pkgs,
+  config,
+  ...
+}:
+{
+  config = lib.mkIf osConfig.roles.desktop.enable {
     programs = {
       # chromium.enable = true; # using Google Chrome instead
       firefox = {
@@ -11,24 +18,31 @@
 
     dconf.settings = lib.mkMerge [
       {
-        "org/gnome/settings-daemon/plugins/power" =
-          {
-            sleep-inactive-ac-timeout = systemConfig.roles.desktop.acIdleTimeoutSec;
-            sleep-inactive-ac-type = "suspend";
-          }
-          # Only set a battery timeout on hosts that actually have a battery;
-          # leave GNOME's own default alone otherwise.
-          // lib.optionalAttrs systemConfig.roles.laptop.enable {
-            sleep-inactive-battery-timeout = systemConfig.roles.laptop.batteryIdleTimeoutSec;
-            sleep-inactive-battery-type = "suspend";
-          };
+        "org/gnome/settings-daemon/plugins/power" = {
+          sleep-inactive-ac-timeout = osConfig.roles.desktop.acIdleTimeoutSec;
+          sleep-inactive-ac-type = "suspend";
+        }
+        # Only set a battery timeout on hosts that actually have a battery;
+        # leave GNOME's own default alone otherwise.
+        // lib.optionalAttrs osConfig.roles.laptop.enable {
+          sleep-inactive-battery-timeout = osConfig.roles.laptop.batteryIdleTimeoutSec;
+          sleep-inactive-battery-type = "suspend";
+        };
       }
-      (lib.mkIf systemConfig.services.geoclue2.enable {
+      (lib.mkIf osConfig.roles.external-monitor.enable {
+        "org/gnome/shell" = {
+          disable-user-extensions = false;
+          enabled-extensions = [
+            pkgs.gnomeExtensions.brightness-control-using-ddcutil.extensionUuid
+          ];
+        };
+      })
+      (lib.mkIf osConfig.services.geoclue2.enable {
         "org/gnome/system/location" = {
           enabled = true;
         };
       })
-      (lib.mkIf (systemConfig.services.geoclue2.enable && systemConfig.time.timeZone == null) {
+      (lib.mkIf (osConfig.services.geoclue2.enable && osConfig.time.timeZone == null) {
         "org/gnome/desktop/datetime" = {
           automatic-timezone = true;
         };

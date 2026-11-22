@@ -1,4 +1,5 @@
-{ config, lib, pkgs, ... }: {
+{ config, lib, ... }:
+{
   options.roles.laptop = {
     enable = lib.mkEnableOption "Laptop-specific hardware and power management";
 
@@ -29,17 +30,29 @@
     };
   };
 
-  config = lib.mkIf config.roles.laptop.enable (lib.mkMerge [
-    (lib.mkIf config.roles.nvidia.enable {
-      # Dynamic Boost shifts the power budget between CPU and NVIDIA GPU on
-      # Optimus laptops. On a desktop it has nothing to balance and only spawns
-      # a failing nvidia-powerd, so it belongs here rather than in the nvidia module.
-      hardware.nvidia.dynamicBoost.enable = lib.mkDefault true;
-    })
-    {
-      systemd.sleep.settings.Sleep.HibernateDelaySec = config.roles.laptop.hibernateDelaySec;
-      systemd.services.systemd-suspend.serviceConfig.ExecStart =
-        lib.mkForce "${config.systemd.package}/lib/systemd/systemd-sleep suspend-then-hibernate";
-    }
-  ]);
+  config = lib.mkIf config.roles.laptop.enable (
+    lib.mkMerge [
+      {
+        # Defining a static time zone doesn't work well for laptops that travel
+        time.timeZone = lib.mkDefault null;
+
+        services.geoclue2 = {
+          enable = lib.mkDefault true;
+          geoProviderUrl = lib.mkDefault "https://api.beacondb.net/v1/geolocate";
+        };
+
+        systemd = {
+          sleep.settings.Sleep.HibernateDelaySec = config.roles.laptop.hibernateDelaySec;
+          services.systemd-suspend.serviceConfig.ExecStart = lib.mkForce "${config.systemd.package}/lib/systemd/systemd-sleep suspend-then-hibernate";
+        };
+      }
+
+      (lib.mkIf config.roles.nvidia.enable {
+        # Dynamic Boost shifts the power budget between CPU and NVIDIA GPU on
+        # Optimus laptops. On a desktop it has nothing to balance and only spawns
+        # a failing nvidia-powerd, so it belongs here rather than in the nvidia module.
+        hardware.nvidia.dynamicBoost.enable = lib.mkDefault true;
+      })
+    ]
+  );
 }

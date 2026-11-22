@@ -9,8 +9,14 @@
       enable = true;
       historySize = -1;
       historyFileSize = -1;
-      historyControl = [ "ignoredups" "ignorespace" ];
-      historyIgnore = [ "ls" "exit" ];
+      historyControl = [
+        "ignoredups"
+        "ignorespace"
+      ];
+      historyIgnore = [
+        "ls"
+        "exit"
+      ];
     };
 
     git = {

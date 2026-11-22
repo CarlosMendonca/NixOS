@@ -1,80 +1,63 @@
-{ config, lib, pkgs, ... }:
+{ lib, pkgs, ... }:
 let
-  kernelVersion = config.boot.kernelPackages.kernel.version;
-
-  nvidiaDriver580_142_kernel6_12 = import ../../modules/nvidia/580_142.nix pkgs.linuxPackages_6_12;
-  # nvidiaDriver595_80_kernel7_0   = import ../../modules/nvidia/595_80.nix  pkgs.linuxPackages_7_0;
-  nvidiaDriver595_104_02_kernel7_2 = import ../../modules/nvidia/595_104_02.nix pkgs.linuxPackages_7_2;
+  nvidiaDriver620_73_04_kernel7_3 = import ../../modules/nvidia/620_73_04.nix pkgs.linuxPackages_7_3;
 in
 {
   imports = [
   ];
 
-  boot = lib.mkMerge [
-    {
-      blacklistedKernelModules = [
-        # "k10temp" # AMD temperature sensor?
-        "nouveau"
-      ];
+  boot = {
+    blacklistedKernelModules = [
+      # "k10temp" # AMD temperature sensor?
+      "nouveau"
+    ];
 
-      # extraModulePackages = [ config.boot.kernelPackages.zenpower ];
+    # extraModulePackages = [ config.boot.kernelPackages.zenpower ];
 
-      initrd.availableKernelModules = [
-        "nvme"
-        "xhci_pci"
-        "thunderbolt"
-        "usbhid"
-        "usb_storage"
-        "sd_mod"
-        "sdhci_pci"
-      ];
+    initrd.availableKernelModules = [
+      "nvme"
+      "xhci_pci"
+      "thunderbolt"
+      "usbhid"
+      "usb_storage"
+      "sd_mod"
+      "sdhci_pci"
+    ];
 
-      kernelModules = [
-        "kvm-amd"
-        # "zenpower"
-      ];
+    kernelModules = [
+      "kvm-amd"
+      # "zenpower"
+    ];
 
-      kernelPackages = pkgs.linuxPackages_7_2;
+    kernelPackages = pkgs.linuxPackages_7_3;
 
-      kernelParams = [
-        # "mem_sleep_default=deep"
-        # "pcie_aspm.policy=powersupersave"
-        "amdgpu.sg_display=0"
-        "amdgpu.dcdebugmask=0x10"
-        "amdgpu.gpu_recovery=1"
-      ];
+    kernelParams = [
+      # "mem_sleep_default=deep"
+      # "pcie_aspm.policy=powersupersave"
+      "amdgpu.sg_display=0"
+      "amdgpu.dcdebugmask=0x10"
+      "amdgpu.gpu_recovery=1"
+      "amd_pstate=active"
+    ];
 
-      loader = {
-        systemd-boot.enable             = true;
-        systemd-boot.configurationLimit = 20;
-        efi.canTouchEfiVariables        = true;
-      };
+    loader = {
+      systemd-boot.enable = true;
+      systemd-boot.configurationLimit = 20;
+      efi.canTouchEfiVariables = true;
+    };
 
-      resumeDevice = "/dev/disk/by-label/swap";
-    }
-
-    # AMD P-State optimisations
-    (lib.mkIf ((lib.versionAtLeast kernelVersion "5.17") && (lib.versionOlder kernelVersion "6.1")) {
-      kernelParams  = [ "initcall_blacklist=acpi_cpufreq_init" ];
-      kernelModules = [ "amd_pstate" ];
-    })
-    (lib.mkIf ((lib.versionAtLeast kernelVersion "6.1") && (lib.versionOlder kernelVersion "6.3")) {
-      kernelParams = [ "amd_pstate=passive" ];
-    })
-    (lib.mkIf (lib.versionAtLeast kernelVersion "6.3") {
-      kernelParams = [ "amd_pstate=active" ];
-    })
-  ];
+    resumeDevice = "/dev/disk/by-label/swap";
+  };
 
   hardware = {
     primaryDisplay.verticalResolution = 1600;
 
-    amdgpu.initrd.enable    = true;
+    amdgpu.initrd.enable = true;
     cpu.amd.updateMicrocode = true;
-    enableAllFirmware       = true;
+    enableAllFirmware = true;
 
     graphics = {
-      enable      = true;
+      enable = true;
       enable32Bit = true;
     };
 
@@ -82,11 +65,11 @@ in
   };
 
   services = {
-    asusd.enable     = true;
+    asusd.enable = true;
     supergfxd.enable = true;
 
     fstrim.enable = true;
-    
+
     tlp.enable = false; # deferring to power-profiles-daemon / asusd
 
     udev.extraHwdb = ''
@@ -101,22 +84,28 @@ in
   #   suspend-then-hibernate.enable = false;
   # }; # re-enabled hibernation; keeping this here in case it needs to be disabled again
 
-  fileSystems."/"     = { device = "/dev/disk/by-label/nixos";  fsType = "ext4"; };
-  fileSystems."/boot" = { device = "/dev/disk/by-label/SYSTEM"; fsType = "vfat"; };
+  fileSystems."/" = {
+    device = "/dev/disk/by-label/nixos";
+    fsType = "ext4";
+  };
+  fileSystems."/boot" = {
+    device = "/dev/disk/by-label/SYSTEM";
+    fsType = "vfat";
+  };
 
   swapDevices = [ { device = "/dev/disk/by-label/swap"; } ];
 
   roles.nvidia = {
-    enable                      = true;
-    package                     = nvidiaDriver595_104_02_kernel7_2;
+    enable = true;
+    package = nvidiaDriver620_73_04_kernel7_3;
     powerManagement.finegrained = true;
     prime = {
       offload = {
-        enable           = true;
+        enable = true;
         enableOffloadCmd = true;
       };
       amdgpuBusId = "PCI:69:0:0";
-      nvidiaBusId  = "PCI:1:0:0";
+      nvidiaBusId = "PCI:1:0:0";
     };
   };
 

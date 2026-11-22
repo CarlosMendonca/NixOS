@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }: {
+{
+  config,
+  lib,
+  ...
+}:
+{
   options.roles.remoting = {
     enable = lib.mkEnableOption "Remote access role configuration";
   };

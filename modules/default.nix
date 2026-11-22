@@ -14,26 +14,41 @@
   ];
 
   options.hardware.primaryDisplay.verticalResolution = lib.mkOption {
-    type = lib.types.nullOr (lib.types.enum [ 1600 2160 ]);
+    type = lib.types.nullOr (
+      lib.types.enum [
+        1600
+        2160
+      ]
+    );
     default = null;
     description = "Vertical resolution of the primary display for wallpaper selection";
   };
 
   config = {
-    nix.settings.experimental-features = [ "nix-command" "flakes" ];
-    nix.settings.trusted-users = [ "root" ];
+    nix = {
+      settings = {
+        experimental-features = [
+          "nix-command"
+          "flakes"
+        ];
+        trusted-users = [ "root" ];
+      };
 
-    # Automatic garbage collection
-    nix.gc = {
-      automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 30d";
+      # Automatic store optimization (deduplication)
+      optimise = {
+        automatic = true;
+        dates = [ "weekly" ];
+      };
     };
 
-    # Automatic store optimization (deduplication)
-    nix.optimise = {
-      automatic = true;
-      dates = [ "weekly" ];
+    # nh: nicer nixos-rebuild wrapper and periodic garbage collection
+    programs.nh = {
+      enable = true;
+      clean = {
+        enable = true;
+        dates = "weekly";
+        extraArgs = "--keep-since 30d --keep 5";
+      };
     };
 
     # Networking -- common to all configurations

@@ -1,4 +1,4 @@
-{ config, lib, pkgs, pkgs-unstable, pkgs-llm-agents, ... }:
+{ config, pkgs-unstable, ... }:
 let
   stateVersion = "25.05";
 in
@@ -10,16 +10,18 @@ in
   ];
 
   # Enable roles
-  roles.external-monitor.enable = true;
+  roles = {
+    external-monitor.enable = true;
 
-  roles.development.enable = true;
-  roles.remoting.enable = true;
-  
-  roles.containers.enable = true;
-  # roles.virtualization.enable = true;
+    development.enable = true;
+    remoting.enable = true;
 
-  # This is a desktop with no battery, so only the AC timeout applies.
-  roles.desktop.acIdleTimeoutSec = 2 * 60 * 60; # 2h
+    containers.enable = true;
+    # virtualization.enable = true;
+
+    # This is a desktop with no battery, so only the AC timeout applies.
+    desktop.acIdleTimeoutSec = 2 * 60 * 60; # 2h
+  };
 
   # Enable users
   users.carlos = {
@@ -32,12 +34,10 @@ in
 
   # boot.plymouth.enable = true; # see https://wiki.nixos.org/wiki/Plymouth
 
-  nixpkgs.config.allowUnfree = true;
-
   # Use solaar from nixpkgs-unstable for newer version
   nixpkgs.overlays = [
-    (final: prev: {
-      solaar = pkgs-unstable.solaar;
+    (_final: _prev: {
+      inherit (pkgs-unstable) solaar;
     })
   ];
 
@@ -51,18 +51,5 @@ in
   system.stateVersion = stateVersion;
 
   # System-wide packages specific to this system
-  environment.systemPackages = [
-    pkgs-unstable.solaar
-  ];
-
-  # Home-Manager settings
-  home-manager = {
-    extraSpecialArgs = {
-      inherit pkgs-unstable;
-      inherit pkgs-llm-agents;
-      systemConfig = config;
-    };
-    useGlobalPkgs = true;
-    useUserPackages = true;
-  };
+  environment.systemPackages = [ ];
 }

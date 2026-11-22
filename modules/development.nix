@@ -1,4 +1,10 @@
-{ config, lib, pkgs, ... }: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
   options.roles.development = {
     enable = lib.mkEnableOption "Development role configuration";
     androidStudio.enable = lib.mkEnableOption "Android Studio support";

@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }: {
+{
+  config,
+  lib,
+  ...
+}:
+{
   options.roles.bluetooth = {
     enable = lib.mkEnableOption "Bluetooth role configuration";
   };

@@ -1,4 +1,10 @@
-{ config, lib, pkgs, ... }: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
   options.roles.retro-gaming = {
     enable = lib.mkEnableOption "Retro gaming role configuration";
   };

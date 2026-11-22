@@ -1,11 +1,16 @@
-{ config, lib, pkgs, ... }: {
+{
+  config,
+  lib,
+  ...
+}:
+{
   options.roles.sound = {
     enable = lib.mkEnableOption "Sound role configuration";
   };
 
   config = lib.mkIf config.roles.sound.enable {
     # Sound -- see https://nixos.wiki/wiki/ALSA, https://nixos.wiki/wiki/PulseAudio, https://nixos.wiki/wiki/PipeWire
-    hardware.pulseaudio.enable = false;
+    services.pulseaudio.enable = false;
     security.rtkit.enable = true;
     services.pipewire = {
       enable = true;

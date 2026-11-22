@@ -4,27 +4,26 @@ let
 in
 {
   options.roles.nvidia = {
-    enable  = lib.mkEnableOption "nvidia";
+    enable = lib.mkEnableOption "nvidia";
     package = lib.mkOption { type = lib.types.package; };
     powerManagement.finegrained = lib.mkOption {
-      type    = lib.types.bool;
+      type = lib.types.bool;
       default = false;
     };
     prime = lib.mkOption {
-      type    = lib.types.attrs;
-      default = {};
+      type = lib.types.attrs;
+      default = { };
     };
   };
 
   config = lib.mkIf cfg.enable {
     hardware.nvidia = {
-      package                     = cfg.package;
-      modesetting.enable          = true;
-      nvidiaSettings              = true;
-      open                        = true;
-      powerManagement.enable      = true;
+      inherit (cfg) package prime;
+      modesetting.enable = true;
+      nvidiaSettings = true;
+      open = true;
+      powerManagement.enable = true;
       powerManagement.finegrained = cfg.powerManagement.finegrained;
-      prime                       = cfg.prime;
     };
     services.xserver.videoDrivers = [ "nvidia" ];
   };

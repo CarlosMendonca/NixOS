@@ -12,43 +12,52 @@
     };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, llm-agents, ... } @inputs:
+  outputs =
+    {
+      nixpkgs,
+      nixpkgs-unstable,
+      home-manager,
+      llm-agents,
+      ...
+    }:
     let
-      X13-NixOS-host = import ./hosts/X13-NixOS;
-      X299-NixOS-host = import ./hosts/X299-NixOS;
-    in {
-      nixosConfigurations = {
-        X13-NixOS = nixpkgs.lib.nixosSystem {
-          system = X13-NixOS-host.system;
+      mkHost =
+        hostPath:
+        let
+          host = import hostPath;
+          pkgs-unstable = import nixpkgs-unstable {
+            inherit (host) system;
+            config.allowUnfree = host.allowUnfree;
+          };
+          pkgs-llm-agents = llm-agents.packages.${host.system};
+        in
+        nixpkgs.lib.nixosSystem {
+          inherit (host) system;
           specialArgs = {
-            pkgs-unstable = import nixpkgs-unstable {
-              system = X13-NixOS-host.system;
-              config.allowUnfree = X13-NixOS-host.allowUnfree;
-            };
-            pkgs-llm-agents = llm-agents.packages.${X13-NixOS-host.system};
+            inherit pkgs-unstable pkgs-llm-agents;
           };
           modules = [
-            X13-NixOS-host.module
-            ({ ... }: { nixpkgs.config.allowUnfree = X13-NixOS-host.allowUnfree; }) # extracting the allowUnfree setting to the flake level
+            host.module
+            (_: {
+              nixpkgs.config.allowUnfree = host.allowUnfree; # extracting the allowUnfree setting to the flake level
+              home-manager = {
+                extraSpecialArgs = {
+                  inherit pkgs-unstable pkgs-llm-agents;
+                };
+                useGlobalPkgs = true;
+                useUserPackages = true;
+              };
+            })
             home-manager.nixosModules.home-manager
           ];
         };
+    in
+    {
+      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
 
-        X299-NixOS = nixpkgs.lib.nixosSystem {
-          system = X299-NixOS-host.system;
-          specialArgs = {
-            pkgs-unstable = import nixpkgs-unstable {
-              system = X299-NixOS-host.system;
-              config.allowUnfree = X299-NixOS-host.allowUnfree;
-            };
-            pkgs-llm-agents = llm-agents.packages.${X299-NixOS-host.system};
-          };
-          modules = [
-            X299-NixOS-host.module
-            ({ ... }: { nixpkgs.config.allowUnfree = X299-NixOS-host.allowUnfree; }) # extracting the allowUnfree setting to the flake level
-            home-manager.nixosModules.home-manager
-          ];
-        };
+      nixosConfigurations = {
+        X13-NixOS = mkHost ./hosts/X13-NixOS;
+        X299-NixOS = mkHost ./hosts/X299-NixOS;
+      };
     };
-  };
 }

@@ -1,4 +1,11 @@
-{ config, lib, pkgs, pkgs-unstable, ... }: {
+{
+  config,
+  lib,
+  pkgs,
+  pkgs-unstable,
+  ...
+}:
+{
   options.roles.containers = {
     enable = lib.mkEnableOption "Container support with Podman";
   };

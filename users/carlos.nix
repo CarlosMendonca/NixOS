@@ -1,4 +1,8 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  ...
+}:
 let
   verticalResolution = config.hardware.primaryDisplay.verticalResolution;
   wallpaperAvailable = verticalResolution != null;
@@ -19,21 +23,30 @@ in
     users.users.carlos = {
       isNormalUser = true;
       extraGroups = [
-          "wheel"
-          "networkmanager" # doesn't need to be conditional because we assume every host has networking
-      ] ++ lib.optionals (config.users.carlos.canUseGraphics && config.roles.desktop.enable) [
-          "video"
-      ] ++ lib.optionals (config.users.carlos.canUseVirtualization && config.roles.virtualization.enable) [
-          "libvirtd"
-      ] ++ lib.optionals (config.users.carlos.canUseContainers && config.roles.containers.enable) [
-          "podman"
-      ] ++ lib.optionals (config.users.carlos.canUseAndroidStudio && config.roles.development.androidStudio.enable) [
-          "kvm"
-          "adbusers"
-      ];
+        "wheel"
+        "networkmanager" # doesn't need to be conditional because we assume every host has networking
+      ]
+      ++ lib.optionals (config.users.carlos.canUseGraphics && config.roles.desktop.enable) [
+        "video"
+      ]
+      ++ lib.optionals (config.users.carlos.canUseVirtualization && config.roles.virtualization.enable) [
+        "libvirtd"
+      ]
+      ++ lib.optionals (config.users.carlos.canUseContainers && config.roles.containers.enable) [
+        "podman"
+      ]
+      ++
+        lib.optionals
+          (config.users.carlos.canUseAndroidStudio && config.roles.development.androidStudio.enable)
+          [
+            "kvm"
+            "adbusers"
+          ];
       initialPassword = "pass@word1";
 
-      openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuPS+6cOVy3XmxL/xmec0xSj1JKUmvFeT3OAb0XIH1c" ];
+      openssh.authorizedKeys.keys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuPS+6cOVy3XmxL/xmec0xSj1JKUmvFeT3OAb0XIH1c"
+      ];
 
       # environment.systemPackages = []; # packages that are exclusive to this user
     };
@@ -43,8 +56,28 @@ in
         ./modules
       ];
 
-      # Match home-manager stateVersion to system stateVersion
-      home.stateVersion = config.system.stateVersion;
+      home = {
+        # Match home-manager stateVersion to system stateVersion
+        stateVersion = config.system.stateVersion;
+
+        language.base = "en_US.UTF-8";
+
+        file = {
+          "Pictures/carlos.jpg".source = ../assets/carlos.jpg; # TODO change to a configuration once it gets implemented; see https://github.com/NixOS/nixpkgs/issues/163080
+          "Pictures/headshot_banff_zoom.jpeg".source = ../assets/headshot_banff_zoom.jpeg;
+          "Pictures/headshot_banff_zoom_silver.jpeg".source = ../assets/headshot_banff_zoom_silver.jpeg;
+
+          # Wallpapers for secondary displays
+          "Pictures/Wallpapers/Rancho_day_1600.png".source = ../assets/Rancho_day_1600.png;
+          "Pictures/Wallpapers/Rancho_night_1600.png".source = ../assets/Rancho_night_1600.png;
+          "Pictures/Wallpapers/Rancho_day_2160.png".source = ../assets/Rancho_day_2160.png;
+          "Pictures/Wallpapers/Rancho_night_2160.png".source = ../assets/Rancho_night_2160.png;
+
+          ".config/ibus/Compose".source = ./dotfiles/ibus-Compose;
+        };
+
+        # packages = []; # packages that are exclusive to this user
+      };
 
       # Wallpapers for primary displays
       dconf.settings = lib.mkIf wallpaperAvailable {
@@ -58,31 +91,17 @@ in
         };
       };
 
-      home.file."Pictures/carlos.jpg".source = ../assets/carlos.jpg; # TODO change to a configuration once it gets implemented; see https://github.com/NixOS/nixpkgs/issues/163080
-      home.file."Pictures/headshot_banff_zoom.jpeg".source = ../assets/headshot_banff_zoom.jpeg;
-      home.file."Pictures/headshot_banff_zoom_silver.jpeg".source = ../assets/headshot_banff_zoom_silver.jpeg;
+      programs = {
+        git.settings.user = {
+          name = "Carlos Mendonça";
+          email = "CarlosMendonca@users.noreply.github.com";
+        };
 
-      # Wallpapers for secondary displays
-      home.file."Pictures/Wallpapers/Rancho_day_1600.png".source = ../assets/Rancho_day_1600.png;
-      home.file."Pictures/Wallpapers/Rancho_night_1600.png".source = ../assets/Rancho_night_1600.png;
-      home.file."Pictures/Wallpapers/Rancho_day_2160.png".source = ../assets/Rancho_day_2160.png;
-      home.file."Pictures/Wallpapers/Rancho_night_2160.png".source = ../assets/Rancho_night_2160.png;
-
-      home.file.".config/ibus/Compose".source = ./dotfiles/ibus-Compose;
-
-      programs.git.settings.user = {
-        name = "Carlos Mendonça";
-        email = "CarlosMendonca@users.noreply.github.com";
+        bash.shellAliases = {
+          pbcopy = "wl-copy";
+          pbpaste = "wl-paste";
+        };
       };
-
-      home.language.base = "en_US.UTF-8";
-
-      programs.bash.shellAliases = {
-        pbcopy = "wl-copy";
-        pbpaste = "wl-paste";
-      };
-
-      # home.packages = []; # packages that are exclusive to this user
     };
   };
 }

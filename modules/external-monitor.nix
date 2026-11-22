@@ -1,4 +1,10 @@
-{ config, lib, pkgs, ... }: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
   options.roles.external-monitor = {
     enable = lib.mkEnableOption "External monitor support with ddcutil";
   };

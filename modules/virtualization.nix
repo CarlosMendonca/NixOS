@@ -1,4 +1,10 @@
-{ config, lib, pkgs, ... }: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
   options.roles.virtualization = {
     enable = lib.mkEnableOption "Virtualization role configuration for QEMU/KVM virtualization";
   };
