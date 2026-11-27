@@ -14,7 +14,7 @@ in
     laptop = {
       enable = true;
       batteryIdleTimeoutSec = 15 * 60; # 15min
-      hibernateDelaySec = 6 * 60 * 60; # 6h
+      hibernateDelaySec = 30 * 60; # 30min
     };
 
     desktop.acIdleTimeoutSec = 60 * 60; # 1h

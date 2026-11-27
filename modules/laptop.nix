@@ -17,7 +17,7 @@
 
     hibernateDelaySec = lib.mkOption {
       type = lib.types.int;
-      default = 6 * 60 * 60; # 6h
+      default = 30 * 60; # 30min
       description = ''
         How long (in seconds) the system stays suspended before automatically
         hibernating. Implemented by redirecting systemd's plain `suspend`
@@ -43,7 +43,12 @@
 
         systemd = {
           sleep.settings.Sleep.HibernateDelaySec = config.roles.laptop.hibernateDelaySec;
-          services.systemd-suspend.serviceConfig.ExecStart = lib.mkForce "${config.systemd.package}/lib/systemd/systemd-sleep suspend-then-hibernate";
+          # Clear upstream ExecStart first; without the leading "", a drop-in
+          # appends to Type=oneshot systemd-suspend.service and sleeps twice.
+          services.systemd-suspend.serviceConfig.ExecStart = lib.mkForce [
+            ""
+            "${config.systemd.package}/lib/systemd/systemd-sleep suspend-then-hibernate"
+          ];
         };
       }
 
@@ -52,6 +57,9 @@
         # Optimus laptops. On a desktop it has nothing to balance and only spawns
         # a failing nvidia-powerd, so it belongs here rather than in the nvidia module.
         hardware.nvidia.dynamicBoost.enable = lib.mkDefault true;
+
+        # Enable NVIDIA S0ix power management for modern standby (s2idle) laptops.
+        boot.kernelParams = [ "nvidia.NVreg_EnableS0ixPowerManagement=1" ];
       })
     ]
   );

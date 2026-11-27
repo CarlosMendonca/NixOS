@@ -165,6 +165,7 @@ Secrets are encrypted in git under `secrets/` using [`sops-nix`](https://github.
 
 ## TO-DOs
 
+* Investigate NVIDIA Runtime D3 (`D3cold`) on `X13-NixOS` in `Hybrid` mode (`/proc/driver/nvidia/gpus/0000:01:00.0/power` currently reports `Runtime D3 status: Not supported` on kernel `7.3.5` + `nvidia-open 620.73.04`; try `nvidia-drm.fbdev=0`, `NVreg_DynamicPowerManagement=0x03`, or testing an LTS kernel + stable NVIDIA — workaround on battery is `supergfxctl -m Integrated`)
 * Expand to Darwin
 * Disk encryption
 * Hibernation

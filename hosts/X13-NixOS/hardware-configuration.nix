@@ -62,6 +62,10 @@ in
     };
 
     sensor.iio.enable = true;
+
+    # ASUS SBIOS disables nvidia-powerd's Dynamic Boost DC controller and triggers
+    # repeated NVRM PlatformRequestHandler assertions while competing with asusd.
+    nvidia.dynamicBoost.enable = false;
   };
 
   services = {
