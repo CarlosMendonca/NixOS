@@ -58,7 +58,7 @@ Mount partitions, then choose one of the two `sops-nix` host-key flows:
    ```bash
    $ nix run nixpkgs#ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
    ```
-4. Restore your admin key from Proton Pass to `~/.config/sops/age/keys.txt` (`chmod 600`), or run step 5 from another machine that already has it.
+4. Restore your admin key from a secure location to `~/.config/sops/age/keys.txt` (`chmod 600`), or run step 5 from another machine that already has it.
 5. Replace (or add) the host's `&host_<name>` entry in [.sops.yaml](.sops.yaml), re-encrypt secrets, apply, and commit:
    ```bash
    $ sops updatekeys secrets/secrets.yaml
@@ -66,7 +66,7 @@ Mount partitions, then choose one of the two `sops-nix` host-key flows:
    ```
 
 #### Option B: Zero-rekey reinstall (restore backed-up SSH host key)
-If you backed up the host's `/etc/ssh/ssh_host_ed25519_key` (and `.pub`) in Proton Pass:
+If you backed up the host's `/etc/ssh/ssh_host_ed25519_key` (and `.pub`) in a secure location:
 1. Restore the key before running `nixos-install`:
    ```bash
    $ mkdir -p /mnt/etc/ssh
@@ -80,14 +80,22 @@ If you backed up the host's `/etc/ssh/ssh_host_ed25519_key` (and `.pub`) in Prot
    $ reboot now
    ```
    `sops-nix` decrypts `secrets/secrets.yaml` automatically during install (setting `carlos`'s initial password without `passwd` or rekeying).
-3. After boot, restore `~/.config/sops/age/keys.txt` (`chmod 600`) from Proton Pass if you want to edit secrets or use Home Manager secrets on this host.
+3. After boot, restore `~/.config/sops/age/keys.txt` (`chmod 600`) from a secure location if you want to edit secrets or use Home Manager secrets on this host.
 
 ## Day-to-Day & Maintenance
 
-Rebuild and switch using `nh` (enabled system-wide) or `nixos-rebuild`:
-```bash
-$ nh os switch .
-```
+Rebuild, test, and update packages using `nh` (enabled system-wide) or standard Nix commands from the repo root:
+
+| Task | `nh` | Standard Nix |
+| --- | --- | --- |
+| Build & switch (set as boot default) | `nh os switch -a .` | `sudo nixos-rebuild switch --flake .` |
+| Update all flake inputs & switch | `nh os switch -u -a .` | `nix flake update && sudo nixos-rebuild switch --flake .` |
+| Update a single input (e.g. `llm-agents`, `nixpkgs-unstable`) & switch | `nh os switch -U <input> -a .` | `nix flake update <input> && sudo nixos-rebuild switch --flake .` |
+| Test temporarily (no boot entry; reboot reverts) | `nh os test .` | `sudo nixos-rebuild test --flake .` |
+| Apply on next boot (no live restarts; good for kernel/NVIDIA/GNOME updates) | `nh os boot .` | `sudo nixos-rebuild boot --flake .` |
+| Build only (preview changes without activating) | `nh os build .` | `nixos-rebuild build --flake .` |
+
+`nh` flags (`-u` update all inputs, `-U <input>` update one input, `-a` show package diff and ask before activating) work with `switch`, `test`, `boot`, and `build`.
 
 If the `/boot` partition becomes full, you can inspect and clean old generations:
 ```bash
@@ -135,13 +143,13 @@ $ sudo /run/current-system/bin/switch-to-configuration boot
      sops updatekeys secrets/secrets.yaml
      ```
    * Commit, push, pull on the new host, and run `nh os switch .`.
-5. **(Optional) Restore your admin `age` key** from Proton Pass to `~/.config/sops/age/keys.txt` (`chmod 600`) if you want to edit secrets or use Home Manager secrets on this host.
+5. **(Optional) Restore your admin `age` key** from a secure location to `~/.config/sops/age/keys.txt` (`chmod 600`) if you want to edit secrets or use Home Manager secrets on this host.
 
 ## Secrets (`sops-nix`)
 
 Secrets are encrypted in git under `secrets/` using [`sops-nix`](https://github.com/Mic92/sops-nix) and `age` keys defined in [.sops.yaml](.sops.yaml).
 
-* **Admin key:** `~/.config/sops/age/keys.txt` (keep a backup in Proton Pass and restore it on any machine where you edit secrets or use Home Manager secrets).
+* **Admin key:** `~/.config/sops/age/keys.txt` (keep a backup in a secure location and restore it on any machine where you edit secrets or use Home Manager secrets).
 * **Host decryption:** Each NixOS host automatically decrypts system secrets using its `/etc/ssh/ssh_host_ed25519_key`.
 * **Edit secrets** (inside `devenv shell`):
   ```bash

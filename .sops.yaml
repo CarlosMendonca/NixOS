@@ -1,8 +1,7 @@
 keys:
   - &admin_carlos age17x5h9cdcrsh4jyxc4z0v4r2df9uc2dsfh04ducd8tg2h4g43ccjs24ene3
   - &host_x299 age1784nuyxfja70tza8ljvydmsnrt433eyewcv6994qfv3yzj537dhq2hnwx0
-  # Add X13-NixOS host key by running on X13: ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
-  # - &host_x13 age1...
+  - &host_x13 age16v5cnwke67rfz40hk3th2d3aysylapvkt09fn6cnc7xknchrfaqs3alfyr
 
 creation_rules:
   - path_regex: secrets/X299-NixOS\.ya?ml$
@@ -15,11 +14,11 @@ creation_rules:
     key_groups:
       - age:
           - *admin_carlos
-          # - *host_x13
+          - *host_x13
 
   - path_regex: secrets/[^/]+\.ya?ml$
     key_groups:
       - age:
           - *admin_carlos
           - *host_x299
-          # - *host_x13
+          - *host_x13
