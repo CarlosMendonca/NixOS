@@ -54,4 +54,19 @@ in
 
   # System-wide packages specific to this system
   environment.systemPackages = [ ];
+
+  # Dolby Atmos speaker tuning converted from ASUS GV302XI Windows driver
+  # (DEV_0294_SUBSYS_10431533) via speaker-tuning-to-easyeffects.
+  home-manager.users.carlos.xdg.dataFile = {
+    "easyeffects/output" = {
+      source = ./easyeffects/output;
+      recursive = true;
+    };
+    "easyeffects/irs" = {
+      source = ./easyeffects/irs;
+      recursive = true;
+    };
+    "easyeffects/autoload/output/alsa_output.pci-0000_69_00.6.analog-stereo:Speakers.json".source =
+      ./easyeffects/autoload/speakers.json;
+  };
 }

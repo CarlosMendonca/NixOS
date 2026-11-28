@@ -129,8 +129,6 @@
       systemPackages = [
         pkgs.gnome-tweaks # a few Gnome extras
         # pkgs.dconf-editor
-
-        pkgs.easyeffects # GTk4 PipeWire audio mixer
       ]
       ++ lib.optionals config.roles.external-monitor.enable [
         pkgs.gnomeExtensions.brightness-control-using-ddcutil

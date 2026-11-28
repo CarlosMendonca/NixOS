@@ -7,6 +7,8 @@
 }:
 {
   config = lib.mkIf osConfig.roles.desktop.enable {
+    services.easyeffects.enable = true;
+
     programs = {
       # chromium.enable = true; # using Google Chrome instead
       firefox = {
