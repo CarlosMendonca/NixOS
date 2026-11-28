@@ -15,6 +15,12 @@ in
       enable = true;
       batteryIdleTimeoutSec = 15 * 60; # 15min
       hibernateDelaySec = 30 * 60; # 30min
+      autoRefreshRate = {
+        enable = true;
+        output = "eDP-1";
+        acMode = "2560x1600@165.000";
+        batteryMode = "2560x1600@60.002";
+      };
     };
 
     desktop.acIdleTimeoutSec = 60 * 60; # 1h

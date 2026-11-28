@@ -70,7 +70,20 @@ in
 
   services = {
     asusd.enable = true;
-    supergfxd.enable = true;
+    supergfxd = {
+      enable = true;
+      settings = {
+        mode = "Integrated";
+        vfio_enable = false;
+        vfio_save = false;
+        always_reboot = false;
+        no_logind = false;
+        logout_timeout_s = 180;
+        # Use ASUS ACPI dgpu_disable so Integrated mode cuts hardware power to the
+        # RTX 4070 instead of leaving it unbound and active after suspend/resume.
+        hotplug_type = "Asus";
+      };
+    };
 
     fstrim.enable = true;
 
