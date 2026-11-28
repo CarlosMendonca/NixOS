@@ -34,6 +34,7 @@ in
     kernelParams = [
       # "mem_sleep_default=deep"
       # "pcie_aspm.policy=powersupersave"
+      "acpi_backlight=native" # use amdgpu_bl instead of nvidia_wmi_ec_backlight (breaks when dgpu_disable=1)
       "amdgpu.sg_display=0"
       "amdgpu.dcdebugmask=0x10"
       "amdgpu.gpu_recovery=1"
