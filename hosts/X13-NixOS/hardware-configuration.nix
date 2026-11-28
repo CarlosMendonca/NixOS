@@ -12,7 +12,13 @@ in
       "nouveau"
     ];
 
-    # extraModulePackages = [ config.boot.kernelPackages.zenpower ];
+    # Out-of-tree drm_panel_backlight_quirks override for X13 min_brightness=1.
+    # Easy to revert: remove this entry and hosts/X13-NixOS/panel-backlight-quirk.nix.
+    extraModulePackages = [
+      (pkgs.callPackage ./panel-backlight-quirk.nix {
+        inherit (pkgs.linuxPackages_7_3) kernel;
+      })
+    ];
 
     initrd.availableKernelModules = [
       "nvme"
