@@ -8,6 +8,12 @@
 }:
 {
   config = lib.mkIf osConfig.roles.development.enable {
+    programs.zed-editor = {
+      enable = true;
+      package = pkgs-unstable.zed-editor;
+      installRemoteServer = true;
+    };
+
     home.packages = [
       pkgs-unstable.devenv
       pkgs.github-desktop

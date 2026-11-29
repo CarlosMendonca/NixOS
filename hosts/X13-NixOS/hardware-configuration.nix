@@ -75,6 +75,13 @@ in
     nvidia.dynamicBoost.enable = false;
   };
 
+  # Re-probe hid_asus on resume: after S4 hibernation the USB root hub loses power
+  # and resets the ASUS N-KEY MCU (0b05:19b6), and hid-asus's reset_resume does not
+  # re-run the full probe MCU init + backlight restore sequence.
+  powerManagement.resumeCommands = ''
+    ${pkgs.kmod}/bin/modprobe -r hid_asus && ${pkgs.kmod}/bin/modprobe hid_asus || true
+  '';
+
   services = {
     asusd.enable = true;
     supergfxd = {
