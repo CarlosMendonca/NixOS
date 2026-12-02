@@ -56,7 +56,18 @@
       pkgs.nerd-fonts.iosevka
       pkgs.nerd-fonts.iosevka-term
 
-      pkgs.google-chrome
+      (
+        if osConfig.roles.omarchy.enable && osConfig.roles.omarchy.chromeHwVideo.enable then
+          pkgs.google-chrome.override {
+            commandLineArgs = [
+              # Include WaylandWindowDecorations so this flag list does not
+              # clobber the one added by nixpkgs's NIXOS_OZONE_WL wrapper.
+              "--enable-features=WaylandWindowDecorations,AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,AcceleratedVideoEncoder"
+            ];
+          }
+        else
+          pkgs.google-chrome
+      )
       # pkgs.pinta # simple photo editor
       pkgs.proton-pass
       pkgs.proton-pass-cli

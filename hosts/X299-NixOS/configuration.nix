@@ -21,6 +21,13 @@ in
 
     # This is a desktop with no battery, so only the AC timeout applies.
     desktop.acIdleTimeoutSec = 2 * 60 * 60; # 2h
+
+    omarchy = {
+      enable = true;
+      # NVIDIA-only host without nvidia-vaapi-driver; enable separately to test.
+      chromeHwVideo.enable = false;
+      nvmeApstCap.enable = true;
+    };
   };
 
   # Enable users

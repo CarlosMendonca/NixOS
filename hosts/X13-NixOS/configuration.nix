@@ -25,6 +25,11 @@ in
 
     desktop.acIdleTimeoutSec = 60 * 60; # 1h
 
+    omarchy = {
+      enable = true;
+      wifiPowersave.enable = true;
+    };
+
     development = {
       enable = true;
       androidStudio.enable = false;

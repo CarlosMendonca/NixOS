@@ -7,6 +7,7 @@
     ./external-monitor.nix
     ./development.nix
     ./laptop.nix
+    ./omarchy.nix
     ./remoting.nix
     ./retro-gaming.nix
     ./secrets.nix
