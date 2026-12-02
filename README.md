@@ -39,9 +39,35 @@ From `wpa_cli` do:
 > quit
 ```
 
-Partition the disk and leave the Windows boot partition (`SYSTEM`) alone. A [partition script](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/oem-deployment-of-windows-desktop-editions-sample-scripts?view=windows-11&preserve-view=true#createpartitions-uefitxt) for Windows is available on Microsoft documentation.
+### 1. Partition & Format Declaratively (`disko`, full-wipe Order A)
 
-Mount partitions, then choose one of the two `sops-nix` host-key flows:
+Disk layouts are declared via [`disko`](https://github.com/nix-community/disko) in [modules/disko-dualboot.nix](modules/disko-dualboot.nix) and parameterized per host under `hardware.dualbootDisk`. Both hosts share the same GPT partition structure with a **1 GiB shared ESP (`/boot`)**, **Btrfs** (`compress=zstd:1`, `noatime`) with `@`, `@home`, `@nix`, `@log`, and `@snapshots` subvolumes, and a dedicated hibernation swap partition (`RAM + √RAM`):
+
+| Host | Target Drive (`by-id`) | ESP | MSR | Windows (`C:`) | Recovery | Swap (Hibernate) | NixOS (Btrfs) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `X13-NixOS` | `WD_BLACK_SN770M_2TB` | 1 GiB | 16 MiB | 910 GiB | 1 GiB | 40 GiB | ~911 GiB (`100%`) |
+| `X299-NixOS` | `Samsung_SSD_970_PRO_1TB` (`...255F`) | 1 GiB | 16 MiB | 440 GiB | 1 GiB | 72 GiB | ~440 GiB (`100%`) |
+
+*(On `X299-NixOS`, the secondary 1 TB NTFS data drive `...260N` is omitted from `disko` so it is never touched.)*
+
+> **Warning:** `--mode destroy,format` **wipes the entire target drive**, including any existing Windows install. Back up personal data, BitLocker recovery keys, `/etc/ssh/ssh_host_ed25519_key*`, and `~/.config/sops/age/keys.txt` to a secure location first.
+
+1. Clone this repo (or point `--flake` directly at GitHub) and run `disko` to wipe, partition, and format the drive (replace `X13-NixOS` with `X299-NixOS` as appropriate):
+   ```bash
+   $ nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- \
+       --mode destroy,format --flake .#X13-NixOS
+   ```
+2. **Install Windows first:** reboot into the Windows installer USB, select the pre-created `Windows` partition (`p3`) — **do not delete `p1` (ESP), `p2` (MSR), `p5` (swap), or `p6` (nixos)** — and let Windows install into `p3` (it will reuse the 1 GiB ESP and write `EFI/Microsoft` there).
+3. **Mount for NixOS install:** reboot back into the NixOS minimal ISO, connect Wi-Fi if needed, and mount the existing partitions without reformatting:
+   ```bash
+   $ nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- \
+       --mode mount --flake .#X13-NixOS
+   $ findmnt /mnt /mnt/boot /mnt/home /mnt/nix /mnt/var/log /mnt/.snapshots
+   ```
+
+### 2. Install NixOS (`sops-nix` host-key flows)
+
+With `/mnt` mounted, choose one of the two `sops-nix` host-key flows:
 
 #### Option A: Standard install / reinstall (new SSH host key + rekey)
 1. Install NixOS (replace `X13-NixOS` with `X299-NixOS` as appropriate):
@@ -126,7 +152,7 @@ $ sudo /run/current-system/bin/switch-to-configuration boot
 1. **Create the host directory** under `hosts/<hostname>/` (e.g. copy an existing host under `hosts/`):
    * `default.nix` — flake-level host parameters (`system`, `module = ./configuration.nix`, `allowUnfree`).
    * `configuration.nix` — hostname (`networking.hostName`), enabled `roles.*`, enabled `users.*`, and host-specific overrides.
-   * `hardware-configuration.nix` — generated via `nixos-generate-config` on the target machine, plus kernel, GPU/NVIDIA, and display settings.
+   * `hardware-configuration.nix` — generated via `nixos-generate-config --no-filesystems` on the target machine, plus `hardware.dualbootDisk` (`disko`), kernel, GPU/NVIDIA, and display settings.
 2. **Register the host in [flake.nix](flake.nix)** inside `nixosConfigurations`:
    ```nix
    <hostname> = mkHost ./hosts/<hostname>;
@@ -173,6 +199,7 @@ Secrets are encrypted in git under `secrets/` using [`sops-nix`](https://github.
 * Terminal and vscode themes
 
 ### DONE
+* Declarative Btrfs partitioning & dual-boot layout via `disko`
 * `sops-nix` secrets management
 * `nh` for rebuilds and periodic garbage collection
 * `statix`, `deadnix`, and `nixfmt` via `devenv` and `nix fmt`

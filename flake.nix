@@ -15,6 +15,11 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -24,6 +29,7 @@
       home-manager,
       llm-agents,
       sops-nix,
+      disko,
       ...
     }:
     let
@@ -59,6 +65,7 @@
             })
             home-manager.nixosModules.home-manager
             sops-nix.nixosModules.sops
+            disko.nixosModules.disko
           ];
         };
     in

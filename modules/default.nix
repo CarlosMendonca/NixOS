@@ -4,6 +4,7 @@
     ./bluetooth.nix
     ./containers.nix
     ./desktop.nix
+    ./disko-dualboot.nix
     ./external-monitor.nix
     ./development.nix
     ./laptop.nix
