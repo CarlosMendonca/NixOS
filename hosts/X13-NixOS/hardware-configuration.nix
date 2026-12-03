@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 let
   kernelPackages = pkgs.linuxPackages_latest;
   nvidiaDriver620_85_02 = import ../../modules/nvidia/620_85_02.nix kernelPackages;
@@ -141,7 +141,10 @@ in
     };
   };
 
-  specialisation.no-dGPU.configuration = {
-    roles.nvidia.enable = lib.mkForce false;
-  };
+  # Redundant now that supergfxd defaults to Integrated + hotplug_type = "Asus"
+  # (dgpu_disable=1 cuts dGPU power to 0 W), and doubles initrd usage on /boot.
+  # Re-add `lib` to the module args above if re-enabling.
+  # specialisation.no-dGPU.configuration = {
+  #   roles.nvidia.enable = lib.mkForce false;
+  # };
 }

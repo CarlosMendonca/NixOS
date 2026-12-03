@@ -7,7 +7,7 @@ My NixOS configuration repo. Important notes: I don't know what I'm doing, I'm l
 Repo is organized around the hosts that get configured:
 
 * `X299-NixOS`: Intel desktop with NVIDIA GPU
-* `X13-NixOS`: AMD laptop with NVIDIA dGPU (and `no-dGPU` specialisation)
+* `X13-NixOS`: AMD laptop with NVIDIA dGPU (defaulting to `supergfxd` Integrated mode)
 
 ## Flake Checks & Formatting
 
