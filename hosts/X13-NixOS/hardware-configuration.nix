@@ -58,13 +58,13 @@ in
   hardware = {
     primaryDisplay.verticalResolution = 1600;
 
-    # Declarative dual-boot layout (1G ESP + 16M MSR + 910G Windows + 1G Recovery
-    # + 40G swap w/ hibernate + ~911G NixOS Btrfs) on WD_BLACK SN770M 2TB.
+    # Declarative dual-boot layout (1G ESP + 16M MSR + 911G Windows + 1G Recovery
+    # + 38G swap w/ hibernate + ~912G NixOS Btrfs) on WD_BLACK SN770M 2TB.
     dualbootDisk = {
       enable = true;
       device = "/dev/disk/by-id/nvme-WD_BLACK_SN770M_2TB_233103400644";
-      windowsSize = "910G";
-      swapSize = "40G";
+      windowsSize = "911G";
+      swapSize = "38G";
     };
 
     amdgpu.initrd.enable = true;

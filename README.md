@@ -45,7 +45,7 @@ Disk layouts are declared via [`disko`](https://github.com/nix-community/disko) 
 
 | Host | Target Drive (`by-id`) | ESP | MSR | Windows (`C:`) | Recovery | Swap (Hibernate) | NixOS (Btrfs) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `X13-NixOS` | `WD_BLACK_SN770M_2TB` | 1 GiB | 16 MiB | 910 GiB | 1 GiB | 40 GiB | ~911 GiB (`100%`) |
+| `X13-NixOS` | `WD_BLACK_SN770M_2TB` | 1 GiB | 16 MiB | 911 GiB | 1 GiB | 38 GiB | ~912 GiB (`100%`) |
 | `X299-NixOS` | `Samsung_SSD_970_PRO_1TB` (`...255F`) | 1 GiB | 16 MiB | 440 GiB | 1 GiB | 72 GiB | ~440 GiB (`100%`) |
 
 *(On `X299-NixOS`, the secondary 1 TB NTFS data drive `...260N` is omitted from `disko` so it is never touched.)*
