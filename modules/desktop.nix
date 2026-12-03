@@ -46,9 +46,6 @@
       desktopManager.gnome.enable = true;
 
       desktopManager.gnome.extraGSettingsOverrides = ''
-        [org.gnome.mutter]
-        experimental-features=['scale-monitor-framebuffer', 'xwayland-native-scaling']
-
         [org.gnome.shell.keybindings]
         show-screenshot-ui=['<Shift><Super>s']
       ''; # TODO consider moving the screenshot keybinding to the host config level, since this is keyboard-specific

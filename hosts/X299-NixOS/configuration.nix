@@ -42,7 +42,7 @@ in
   ];
 
   hardware.logitech.wireless.enable = true;
-  hardware.logitech.wireless.enableGraphical = config.roles.desktop.enable;
+  programs.solaar.enable = config.roles.desktop.enable;
 
   # System-specific settings
   networking.hostName = "X299-NixOS";

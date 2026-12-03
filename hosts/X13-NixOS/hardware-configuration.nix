@@ -1,6 +1,7 @@
 { lib, pkgs, ... }:
 let
-  nvidiaDriver620_73_04_kernel7_3 = import ../../modules/nvidia/620_73_04.nix pkgs.linuxPackages_7_3;
+  kernelPackages = pkgs.linuxPackages_latest;
+  nvidiaDriver620_85_02 = import ../../modules/nvidia/620_85_02.nix kernelPackages;
 in
 {
   imports = [
@@ -16,7 +17,7 @@ in
     # Easy to revert: remove this entry and hosts/X13-NixOS/panel-backlight-quirk.nix.
     extraModulePackages = [
       (pkgs.callPackage ./panel-backlight-quirk.nix {
-        inherit (pkgs.linuxPackages_7_3) kernel;
+        inherit (kernelPackages) kernel;
       })
     ];
 
@@ -35,7 +36,7 @@ in
       # "zenpower"
     ];
 
-    kernelPackages = pkgs.linuxPackages_7_3;
+    inherit kernelPackages;
 
     kernelParams = [
       # "mem_sleep_default=deep"
@@ -128,7 +129,7 @@ in
 
   roles.nvidia = {
     enable = true;
-    package = nvidiaDriver620_73_04_kernel7_3;
+    package = nvidiaDriver620_85_02;
     powerManagement.finegrained = true;
     prime = {
       offload = {
