@@ -167,5 +167,11 @@ in
       interval = "monthly";
       fileSystems = [ "/" ];
     };
+
+    # Setcap-wrapped Btrfs compression ratio and block layout inspection tools (new in 26.11).
+    programs = {
+      compsize.enable = true;
+      btrfs-heatmap.enable = true;
+    };
   };
 }
