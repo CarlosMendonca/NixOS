@@ -26,7 +26,11 @@
   };
 
   config = {
+    boot.loader.systemd-boot.bootCounting.enable = lib.mkDefault true;
+
     nix = {
+      buildLogRetention = "30d";
+
       settings = {
         experimental-features = [
           "nix-command"

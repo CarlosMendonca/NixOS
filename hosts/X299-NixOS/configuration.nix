@@ -34,15 +34,11 @@ in
 
   # boot.plymouth.enable = true; # see https://wiki.nixos.org/wiki/Plymouth
 
-  # Use solaar from nixpkgs-unstable for newer version
-  nixpkgs.overlays = [
-    (_final: _prev: {
-      inherit (pkgs-unstable) solaar;
-    })
-  ];
-
   hardware.logitech.wireless.enable = true;
-  programs.solaar.enable = config.roles.desktop.enable;
+  programs.solaar = {
+    enable = config.roles.desktop.enable;
+    package = pkgs-unstable.solaar;
+  };
 
   # System-specific settings
   networking.hostName = "X299-NixOS";

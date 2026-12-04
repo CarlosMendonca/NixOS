@@ -24,6 +24,9 @@
       }
 
       (lib.mkIf config.services.desktopManager.gnome.enable {
+        # grdctl --system invokes /run/wrappers/bin/pkexec (opt-in since NixOS 26.11)
+        security.polkit.enablePkexecWrapper = true;
+
         services.gnome.gnome-remote-desktop.enable = true;
 
         networking.firewall = {
