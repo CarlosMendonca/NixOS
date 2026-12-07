@@ -20,6 +20,10 @@
 
     dconf.settings = lib.mkMerge [
       {
+        "org/gnome/GWeather4" = {
+          temperature-unit = "centigrade";
+        };
+
         "org/gnome/settings-daemon/plugins/power" = {
           sleep-inactive-ac-timeout = osConfig.roles.desktop.acIdleTimeoutSec;
           sleep-inactive-ac-type = "suspend";

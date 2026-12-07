@@ -64,7 +64,12 @@ in
         # Match home-manager stateVersion to system stateVersion
         stateVersion = config.system.stateVersion;
 
-        language.base = "en_US.UTF-8";
+        language = {
+          base = "en_US.UTF-8";
+          # Switch LC_MEASUREMENT to metric (°C, km, cm) while keeping US English
+          # text, currency, dates, and number separators (pt_BR is already in i18n.supportedLocales).
+          measurement = "pt_BR.UTF-8";
+        };
 
         file = {
           "Pictures/carlos.jpg".source = ../assets/carlos.jpg; # TODO change to a configuration once it gets implemented; see https://github.com/NixOS/nixpkgs/issues/163080
