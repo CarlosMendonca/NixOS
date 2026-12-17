@@ -60,7 +60,20 @@
       pkgs.nerd-fonts.iosevka
       pkgs.nerd-fonts.iosevka-term
 
-      pkgs.google-chrome
+      # Hardware video decode/encode via VA-API on AMD iGPU laptops (cuts Chrome video CPU/battery draw).
+      # Scoped to laptop; NVIDIA-only X299 does not configure nvidia-vaapi-driver.
+      # Revert: replace this block with plain `pkgs.google-chrome` if video playback shows artifacts or black frames.
+      (
+        if osConfig.roles.laptop.enable then
+          pkgs.google-chrome.override {
+            commandLineArgs = [
+              # Include WaylandWindowDecorations so this flag list does not clobber nixpkgs's NIXOS_OZONE_WL flag.
+              "--enable-features=WaylandWindowDecorations,AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,AcceleratedVideoEncoder"
+            ];
+          }
+        else
+          pkgs.google-chrome
+      )
       # pkgs.pinta # simple photo editor
       pkgs.proton-pass
       pkgs.proton-pass-cli

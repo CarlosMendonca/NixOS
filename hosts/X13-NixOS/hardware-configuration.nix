@@ -43,7 +43,9 @@ in
       # "pcie_aspm.policy=powersupersave"
       "acpi_backlight=native" # use amdgpu_bl instead of nvidia_wmi_ec_backlight (breaks when dgpu_disable=1)
       "amdgpu.sg_display=0"
-      "amdgpu.dcdebugmask=0x10"
+      # AMD Panel Self Refresh (PSR) re-enabled on kernel 7.3+ to save ~0.5-1 W at idle.
+      # Revert: uncomment `"amdgpu.dcdebugmask=0x10"` if the display flickers, stutters, or freezes on static screens.
+      # "amdgpu.dcdebugmask=0x10"
       "amdgpu.gpu_recovery=1"
       "amd_pstate=active"
     ];
@@ -82,6 +84,10 @@ in
   powerManagement.resumeCommands = ''
     ${pkgs.kmod}/bin/modprobe -r hid_asus && ${pkgs.kmod}/bin/modprobe hid_asus || true
   '';
+
+  # Enable Intel AX210 (iwlmvm) Wi-Fi power saving (~0.5 W idle savings).
+  # Revert: remove this line (or set to false) if Wi-Fi drops connections or shows latency spikes.
+  networking.networkmanager.wifi.powersave = true;
 
   services = {
     asusd.enable = true;
