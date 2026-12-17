@@ -42,7 +42,9 @@ in
       # "mem_sleep_default=deep"
       # "pcie_aspm.policy=powersupersave"
       "acpi_backlight=native" # use amdgpu_bl instead of nvidia_wmi_ec_backlight (breaks when dgpu_disable=1)
-      "amdgpu.sg_display=0"
+      # Allow Scatter/Gather (S/G) display scanout from system RAM instead of pinning framebuffers in the 512 MiB iGPU VRAM carve-out.
+      # Revert: uncomment `"amdgpu.sg_display=0"` if the display shows white/corrupted screens on wake or external monitor attach.
+      # "amdgpu.sg_display=0"
       # AMD Panel Self Refresh (PSR) re-enabled on kernel 7.3+ to save ~0.5-1 W at idle.
       # Revert: uncomment `"amdgpu.dcdebugmask=0x10"` if the display flickers, stutters, or freezes on static screens.
       # "amdgpu.dcdebugmask=0x10"
