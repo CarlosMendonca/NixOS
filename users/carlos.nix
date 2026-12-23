@@ -26,6 +26,7 @@ in
 
     users.users.carlos = {
       isNormalUser = true;
+      linger = config.roles.development.enable; # keep user@1000.service (and shpool) alive after SSH logout
       extraGroups = [
         "wheel"
         "networkmanager" # doesn't need to be conditional because we assume every host has networking

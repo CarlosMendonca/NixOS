@@ -36,6 +36,8 @@ in
       systemd-boot.configurationLimit = 5;
       efi.canTouchEfiVariables = true;
     };
+
+    resumeDevice = "/dev/disk/by-label/swap";
   };
 
   hardware = {
