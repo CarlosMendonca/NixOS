@@ -17,7 +17,7 @@ in
     remoting.enable = true;
 
     containers.enable = true;
-    # virtualization.enable = true;
+    virtualization.enable = true;
 
     # This is a desktop with no battery, so only the AC timeout applies.
     desktop.acIdleTimeoutSec = 2 * 60 * 60; # 2h
