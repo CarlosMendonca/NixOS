@@ -7,8 +7,6 @@
 }:
 {
   config = lib.mkIf osConfig.roles.desktop.enable {
-    services.easyeffects.enable = true;
-
     programs = {
       # chromium.enable = true; # using Google Chrome instead
       firefox = {
@@ -59,6 +57,8 @@
       # Fonts
       pkgs.nerd-fonts.iosevka
       pkgs.nerd-fonts.iosevka-term
+
+      pkgs.easyeffects # available on demand; background daemon is only enabled on hosts with active presets (e.g. X13)
 
       # Hardware video decode/encode via VA-API on AMD iGPU laptops (cuts Chrome video CPU/battery draw).
       # Scoped to laptop; NVIDIA-only X299 does not configure nvidia-vaapi-driver.
